@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>Quicksilver Quiz — make a quiz, share a link</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2925;
+      --muted: #77817b;
+      --paper: #f7f6f2;
+      --card: #fffefa;
+      --line: #e8e7df;
+      --green: #286b50;
+      --green-dark: #1d543e;
+      --mint: #e6f0e9;
+      --orange: #eb8858;
+      --shadow: 0 18px 55px rgba(42, 57, 47, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { height: 74px; border-bottom: 1px solid rgba(28,41,37,.08); display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 5vw, 76px); }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-size: 18px; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--green); color: white; font-size: 17px; transform: rotate(-6deg); }
+    .top-note { color: var(--muted); font-size: 13px; }
+    main { width: min(1050px, calc(100% - 40px)); margin: 0 auto; padding: 54px 0 80px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; background: var(--orange); border-radius: 50%; }
+    h1, h2, p { margin-top: 0; }
+    .hero { max-width: 710px; margin-bottom: 36px; }
+    h1 { margin: 13px 0 11px; font-size: clamp(38px, 6vw, 62px); line-height: 1.02; letter-spacing: -.065em; font-weight: 760; }
+    .hero p { max-width: 510px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; align-items: start; gap: 20px; }
+    .panel, .side-card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+    .panel { padding: clamp(20px, 4vw, 34px); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; margin-bottom: 23px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+    .step-tag { padding: 7px 10px; border-radius: 20px; background: var(--mint); color: var(--green); font-size: 11px; font-weight: 750; }
+    .field { margin-bottom: 19px; }
+    label, .field-label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 720; }
+    .optional { color: #9ba29d; font-size: 11px; font-weight: 500; }
+    input[type="text"], textarea { display: block; width: 100%; border: 1px solid #e5e5dc; border-radius: 10px; background: #fff; color: var(--ink); outline: none; padding: 12px 13px; transition: border .15s, box-shadow .15s; }
+    input[type="text"]:focus, textarea:focus { border-color: #7dab91; box-shadow: 0 0 0 3px rgba(40,107,80,.1); }
+    input[type="text"]::placeholder, textarea::placeholder { color: #abb1ac; }
+    textarea { min-height: 75px; resize: vertical; line-height: 1.5; }
+    .section-rule { height: 1px; background: var(--line); margin: 25px 0 22px; }
+    .questions-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .questions-heading .field-label { margin: 0; }
+    .question-card { padding: 17px; margin-bottom: 13px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .question-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .q-number { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 12px; font-weight: 800; }
+    .q-number span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--mint); }
+    .icon-button { width: 29px; height: 29px; border: 0; border-radius: 8px; background: transparent; color: #a4aaa5; font-size: 19px; }
+    .icon-button:hover { background: #fff0ea; color: #bf5838; }
+    .question-input { margin-bottom: 13px; }
+    .options-head { display: flex; align-items: center; justify-content: space-between; margin: 1px 0 8px; color: #6e7972; font-size: 11px; font-weight: 720; }
+    .option-row { display: grid; grid-template-columns: 20px 1fr 29px; gap: 8px; align-items: center; margin-bottom: 7px; }
+    .option-row input[type="radio"] { width: 15px; height: 15px; margin: auto; accent-color: var(--green); cursor: pointer; }
+    .option-row input[type="text"] { padding: 9px 10px; font-size: 13px; }
+    .option-row .icon-button { width: 26px; height: 28px; }
+    .text-button { border: 0; background: transparent; color: var(--green); padding: 5px 0; font-size: 12px; font-weight: 750; }
+    .text-button:hover { color: var(--green-dark); }
+    .add-question { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border: 1px dashed #bdcfc2; border-radius: 10px; background: #f8fbf8; color: var(--green); font-size: 13px; font-weight: 720; }
+    .add-question:hover { background: var(--mint); }
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 24px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 10px; padding: 0 17px; font-weight: 740; font-size: 13px; transition: transform .15s, background .15s; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+    .button-secondary:hover { background: #f7f8f4; }
+    .side-card { padding: 21px; box-shadow: none; }
+    .side-card + .side-card { margin-top: 13px; }
+    .side-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 13px; border-radius: 11px; background: var(--mint); color: var(--green); font-size: 17px; }
+    .side-card h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: -.02em; }
+    .side-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .tip-list { display: grid; gap: 12px; margin-top: 16px; }
+    .tip { display: flex; gap: 9px; color: #69746d; font-size: 11px; line-height: 1.45; }
+    .tip b { color: var(--green); }
+    .screen { max-width: 740px; margin: 0 auto; }
+    .quiz-head { margin-bottom: 23px; }
+    .quiz-head h1 { font-size: clamp(34px, 5vw, 48px); }
+    .quiz-head p { color: var(--muted); line-height: 1.6; }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: #78827c; font-size: 11px; font-weight: 700; }
+    .progress-track { flex: 1; height: 6px; overflow: hidden; border-radius: 6px; background: #e8eae4; }
+    .progress-fill { height: 100%; border-radius: inherit; background: var(--green); transition: width .2s; }
+    .take-card { padding: clamp(22px, 5vw, 38px); }
+    .take-card h2 { margin-bottom: 22px; font-size: clamp(20px, 3vw, 25px); line-height: 1.35; letter-spacing: -.035em; }
+    .answer-list { display: grid; gap: 10px; }
+    .answer-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 51px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 11px; background: white; color: var(--ink); text-align: left; font-size: 14px; transition: .15s; }
+    .answer-option:hover { border-color: #a6c4af; background: #fbfdfb; }
+    .answer-option.selected { border-color: var(--green); background: #f0f7f1; box-shadow: 0 0 0 2px rgba(40,107,80,.08); }
+    .answer-dot { display: grid; flex: 0 0 21px; place-items: center; height: 21px; border: 1px solid #d7dcd5; border-radius: 50%; color: transparent; font-size: 11px; }
+    .selected .answer-dot { border-color: var(--green); background: var(--green); color: white; }
+    .take-actions { display: flex; justify-content: space-between; margin-top: 25px; }
+    .result-card { text-align: center; padding: clamp(30px, 7vw, 55px); }
+    .result-mark { display: grid; place-items: center; width: 65px; height: 65px; margin: 0 auto 17px; border-radius: 22px; background: var(--mint); color: var(--green); font-size: 30px; }
+    .result-card h1 { font-size: 40px; }
+    .score { margin: 10px 0; color: var(--green); font-size: 43px; font-weight: 800; letter-spacing: -.06em; }
+    .result-card p { color: var(--muted); }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 23px; }
+    .result-actions .button { min-height: 54px; padding: 0 23px; font-size: 15px; border-radius: 12px; }
+    .clipboard-note { display: none; max-width: 510px; margin: 22px auto 0; padding: 16px 18px; border: 1px solid #c7ddcd; border-radius: 13px; background: #eff7f0; color: var(--green-dark); font-size: 14px; font-weight: 650; line-height: 1.5; text-align: left; }
+    .clipboard-note.visible { display: flex; align-items: flex-start; gap: 11px; }
+    .clipboard-note .check { display: grid; flex: 0 0 25px; place-items: center; height: 25px; border-radius: 50%; background: var(--green); color: white; font-size: 14px; }
+    .clipboard-note small { display: block; margin-top: 3px; color: #5c7764; font-size: 12px; font-weight: 450; }
+    .empty-state { padding: 40px 20px; border: 1px dashed #cbd5cd; border-radius: 13px; color: var(--muted); text-align: center; font-size: 13px; }
+    .toast { position: fixed; left: 50%; bottom: 25px; z-index: 3; transform: translate(-50%, 15px); padding: 17px 23px; border-radius: 13px; background: var(--ink); color: white; box-shadow: 0 8px 25px #1c292533; font-size: 15px; font-weight: 650; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { padding: 20px; color: #9aa19b; text-align: center; font-size: 11px; }
+    @media (max-width: 760px) {
+      main { padding-top: 37px; }
+      .editor-layout { grid-template-columns: 1fr; }
+      .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .side-card + .side-card { margin-top: 0; }
+      .top-note { font-size: 11px; }
+    }
+    @media (max-width: 520px) {
+      .topbar { height: 62px; padding: 0 18px; }
+      .top-note { max-width: 145px; text-align: right; }
+      main { width: min(100% - 28px, 600px); padding: 32px 0 55px; }
+      .hero { margin-bottom: 24px; }
+      .sidebar { grid-template-columns: 1fr; }
+      .side-card:nth-child(2) { display: none; }
+      .actions .button { padding: 0 12px; }
+      .actions { align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Quicksilver Quiz home"><span class="brand-mark">Q</span> Quicksilver Quiz</a>
+    <div class="top-note">Little quizzes. Big brain energy.</div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer>Made for curious minds · Your quiz travels in its link</footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    (() => {
+      const app = document.getElementById('app');
+      const toastNode = document.getElementById('toast');
+      let toastTimer;
+      let quiz = { title: '', description: '', questions: [newQuestion()] };
+      let current = 0;
+      let answers = [];
+      let clipboardCopied = false;
+
+      function newQuestion() { return { text: '', options: ['', ''], correct: 0 }; }
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      }
+      function notify(message) {
+        toastNode.textContent = message;
+        toastNode.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastNode.classList.remove('show'), 2600);
+      }
+      function validQuiz() {
+        if (!quiz.title.trim()) return 'Give your quiz a title first.';
+        if (!quiz.questions.length) return 'Add at least one question.';
+        for (let i = 0; i < quiz.questions.length; i++) {
+          const q = quiz.questions[i];
+          if (!q.text.trim()) return `Add text to question ${i + 1}.`;
+          if (q.options.filter(option => option.trim()).length < 2) return `Question ${i + 1} needs at least two answer options.`;
+          if (q.options.some(option => !option.trim())) return `Fill in or remove the empty answer option in question ${i + 1}.`;
+          if (!q.options[q.correct]?.trim()) return `Choose the correct answer for question ${i + 1}.`;
+        }
+        return '';
+      }
+      function optionCountLabel(count) { return `${count} ${count === 1 ? 'question' : 'questions'}`; }
+
+      function renderEditor() {
+        app.innerHTML = `
+          <section class="hero">
+            <span class="eyebrow">Your own little quiz studio</span>
+            <h1>Make a quiz.<br>Make someone's day.</h1>
+            <p>Write a few questions, pick the right answers, then share one link. No accounts, no setup, no backend.</p>
+          </section>
+          <div class="editor-layout">
+            <section class="panel" aria-label="Quiz editor">
+              <div class="panel-head"><h2>Build your quiz</h2><span class="step-tag">✨ Let's make it</span></div>
+              <div class="field"><label for="quiz-title">Quiz title</label><input id="quiz-title" type="text" maxlength="100" placeholder="e.g. How well do you know Prague?" value="${escapeHtml(quiz.title)}"></div>
+              <div class="field"><label for="quiz-description">A little intro <span class="optional">(optional)</span></label><textarea id="quiz-description" maxlength="300" placeholder="Give your players a hint about what's coming...">${escapeHtml(quiz.description)}</textarea></div>
+              <div class="section-rule"></div>
+              <div class="questions-heading"><span class="field-label">Your questions</span><span class="optional">Pick the radio button for the right answer</span></div>
+              <div id="question-list">${quiz.questions.length ? quiz.questions.map(renderQuestionEditor).join('') : '<div class="empty-state">Your quiz is waiting for its first question.</div>'}</div>
+              <button class="add-question" id="add-question" type="button"><span>＋</span> Add a question</button>
+              <div class="actions"><button class="button button-secondary" id="reset-editor" type="button">Start fresh</button><button class="button button-primary" id="preview-quiz" type="button">Preview &amp; share <span aria-hidden="true">→</span></button></div>
+            </section>
+            <aside class="sidebar">
+              <div class="side-card"><div class="side-icon">↗</div><h3>One link is all it takes</h3><p>Your quiz is packed into its share link. Anyone with the link can open it, wherever you host this page.</p></div>
+              <div class="side-card"><div class="side-icon">✦</div><h3>A tiny tip</h3><div class="tip-list"><div class="tip"><b>01</b><span>Keep questions short and playful.</span></div><div class="tip"><b>02</b><span>Add at least two answer choices.</span></div><div class="tip"><b>03</b><span>Mark the right answer with a tap.</span></div></div></div>
+            </aside>
+          </div>`;
+        document.getElementById('quiz-title').addEventListener('input', e => quiz.title = e.target.value);
+        document.getElementById('quiz-description').addEventListener('input', e => quiz.description = e.target.value);
+        document.getElementById('add-question').addEventListener('click', () => { quiz.questions.push(newQuestion()); renderEditor(); document.querySelectorAll('.question-card').at(-1)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        document.getElementById('reset-editor').addEventListener('click', () => { quiz = { title: '', description: '', questions: [newQuestion()] }; renderEditor(); });
+        document.getElementById('preview-quiz').addEventListener('click', () => {
+          const error = validQuiz();
+          if (error) { notify(error); return; }
+          current = 0; answers = Array(quiz.questions.length).fill(null); renderTake();
+        });
+        document.querySelectorAll('[data-question]').forEach(card => {
+          const qi = Number(card.dataset.question);
+          card.querySelector('[data-field="text"]').addEventListener('input', e => quiz.questions[qi].text = e.target.value);
+          card.querySelector('[data-action="remove-question"]').addEventListener('click', () => { quiz.questions.splice(qi, 1); renderEditor(); });
+          card.querySelector('[data-action="add-option"]').addEventListener('click', () => { quiz.questions[qi].options.push(''); renderEditor(); });
+          card.querySelectorAll('[data-option]').forEach(row => {
+            const oi = Number(row.dataset.option);
+            row.querySelector('input[type="text"]').addEventListener('input', e => quiz.questions[qi].options[oi] = e.target.value);
+            row.querySelector('input[type="radio"]').addEventListener('change', () => quiz.questions[qi].correct = oi);
+            row.querySelector('.icon-button').addEventListener('click', () => {
+              quiz.questions[qi].options.splice(oi, 1);
+              if (quiz.questions[qi].correct === oi) quiz.questions[qi].correct = 0;
+              else if (quiz.questions[qi].correct > oi) quiz.questions[qi].correct--;
+              renderEditor();
+            });
+          });
+        });
+      }
+      function renderQuestionEditor(q, qi) {
+        return `<article class="question-card" data-question="${qi}">
+          <div class="question-top"><div class="q-number"><span>${qi + 1}</span> Question</div><button class="icon-button" data-action="remove-question" type="button" aria-label="Remove question" title="Remove question">×</button></div>
+          <input class="question-input" data-field="text" type="text" maxlength="240" placeholder="Write your question..." value="${escapeHtml(q.text)}" aria-label="Question ${qi + 1}">
+          <div class="options-head"><span>Answer options</span><span>● = correct</span></div>
+          ${q.options.map((option, oi) => `<div class="option-row" data-option="${oi}"><input type="radio" name="correct-${qi}" aria-label="Mark option ${oi + 1} correct" ${q.correct === oi ? 'checked' : ''}><input type="text" maxlength="160" value="${escapeHtml(option)}" placeholder="Option ${oi + 1}" aria-label="Option ${oi + 1}"><button class="icon-button" type="button" aria-label="Remove option" title="Remove option">×</button></div>`).join('')}
+          <button class="text-button" data-action="add-option" type="button">＋ Add an option</button>
+        </article>`;
+      }
+      function renderTake() {
+        const q = quiz.questions[current];
+        app.innerHTML = `<section class="screen">
+          <div class="quiz-head"><span class="eyebrow">A quiz for you</span><h1>${escapeHtml(quiz.title)}</h1>${quiz.description ? `<p>${escapeHtml(quiz.description)}</p>` : ''}</div>
+          <div class="progress-wrap"><span>${current + 1} / ${quiz.questions.length}</span><div class="progress-track"><div class="progress-fill" style="width:${((current + 1) / quiz.questions.length) * 100}%"></div></div><span>${Math.round(((current + 1) / quiz.questions.length) * 100)}%</span></div>
+          <section class="panel take-card"><h2>${escapeHtml(q.text)}</h2><div class="answer-list">${q.options.map((option, oi) => `<button class="answer-option ${answers[current] === oi ? 'selected' : ''}" data-answer="${oi}" type="button"><span class="answer-dot">✓</span>${escapeHtml(option)}</button>`).join('')}</div>
+          <div class="take-actions"><button class="button button-secondary" id="back-button" type="button">${current === 0 ? '← Edit quiz' : '← Back'}</button><button class="button button-primary" id="next-button" type="button">${current === quiz.questions.length - 1 ? 'See my score' : 'Next question →'}</button></div></section>
+          <div class="actions" style="justify-content:center"><button class="text-button" id="share-from-take" type="button">↗ Copy quiz link</button></div>
+          ${clipboardNotice()}
+        </section>`;
+        document.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => { answers[current] = Number(button.dataset.answer); renderTake(); }));
+        document.getElementById('back-button').addEventListener('click', () => { if (current === 0) renderEditor(); else { current--; renderTake(); } });
+        document.getElementById('next-button').addEventListener('click', () => {
+          if (answers[current] === null) { notify('Choose an answer to keep going.'); return; }
+          if (current < quiz.questions.length - 1) { current++; renderTake(); } else renderResult();
+        });
+        document.getElementById('share-from-take').addEventListener('click', shareQuiz);
+      }
+      function renderResult() {
+        const score = answers.reduce((total, answer, i) => total + (answer === quiz.questions[i].correct ? 1 : 0), 0);
+        const percent = Math.round(score / quiz.questions.length * 100);
+        const message = percent === 100 ? 'Perfect score. You absolutely nailed it.' : percent >= 60 ? 'Nicely done. You know your stuff.' : 'Good try. Fancy another round?';
+        app.innerHTML = `<section class="screen"><section class="panel result-card"><div class="result-mark">${percent === 100 ? '✦' : '✓'}</div><span class="eyebrow">Quiz complete</span><h1>${escapeHtml(quiz.title)}</h1><div class="score">${score} <span style="color:#a7b0aa;font-size:24px">/ ${quiz.questions.length}</span></div><p>${message}</p><div class="result-actions"><button class="button button-primary" id="play-again" type="button">Play again ↻</button><button class="button button-secondary" id="edit-after" type="button">Edit this quiz</button><button class="button button-secondary" id="share-result" type="button">↗ Copy quiz link</button></div>${clipboardNotice()}</section></section>`;
+        document.getElementById('play-again').addEventListener('click', () => { answers = Array(quiz.questions.length).fill(null); current = 0; renderTake(); });
+        document.getElementById('edit-after').addEventListener('click', renderEditor);
+        document.getElementById('share-result').addEventListener('click', shareQuiz);
+      }
+      async function encodeQuiz(data) {
+        const bytes = new TextEncoder().encode(JSON.stringify(data));
+        if ('CompressionStream' in window) {
+          try {
+            const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+            const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+            return 'z.' + toBase64Url(compressed);
+          } catch (_) { /* Fall back to plain encoding in older browsers. */ }
+        }
+        return 'j.' + toBase64Url(bytes);
+      }
+      async function decodeQuiz(token) {
+        const [kind, payload] = token.split('.', 2);
+        const bytes = fromBase64Url(payload || '');
+        let dataBytes = bytes;
+        if (kind === 'z') {
+          if (!('DecompressionStream' in window)) throw new Error('This browser cannot open compressed quiz links. Try a current version of Chrome, Firefox, Safari, or Edge.');
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+          dataBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        } else if (kind !== 'j') throw new Error('This quiz link is not recognized.');
+        const data = JSON.parse(new TextDecoder().decode(dataBytes));
+        if (!data || typeof data.title !== 'string' || !Array.isArray(data.questions) || !data.questions.length || data.questions.length > 100) throw new Error('This quiz link looks incomplete.');
+        data.questions.forEach(q => {
+          if (typeof q.text !== 'string' || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 20 || !Number.isInteger(q.correct) || q.correct < 0 || q.correct >= q.options.length) throw new Error('This quiz link contains an invalid question.');
+        });
+        return { title: data.title.slice(0, 100), description: typeof data.description === 'string' ? data.description.slice(0, 300) : '', questions: data.questions.map(q => ({ text: q.text.slice(0, 240), options: q.options.map(o => String(o).slice(0, 160)), correct: q.correct })) };
+      }
+      function toBase64Url(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+      }
+      function fromBase64Url(text) {
+        const base64 = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4);
+        const binary = atob(base64);
+        return Uint8Array.from(binary, char => char.charCodeAt(0));
+      }
+      async function shareQuiz() {
+        const error = validQuiz();
+        if (error) { notify(error); renderEditor(); return; }
+        const hash = await encodeQuiz(quiz);
+        const url = `${location.href.split('#')[0]}#${hash}`;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url);
+            clipboardCopied = true;
+            const notice = document.querySelector('.clipboard-note');
+            if (notice) { notice.classList.add('visible'); notice.setAttribute('aria-hidden', 'false'); }
+            notify('Quiz link copied to clipboard!');
+          } else {
+            prompt('Copy your quiz link:', url);
+            notify('Copy the link from the box to share your quiz.');
+          }
+        } catch (error) {
+          prompt('Copy your quiz link:', url);
+          notify('Copy the link from the box to share your quiz.');
+        }
+      }
+      function clipboardNotice() {
+        return `<div class="clipboard-note ${clipboardCopied ? 'visible' : ''}" ${clipboardCopied ? 'aria-hidden="false"' : 'aria-hidden="true"'}><span class="check">✓</span><span>Your quiz link is in your clipboard.<small>Paste it into a message and send it to your friends.</small></span></div>`;
+      }
+      async function loadFromUrl() {
+        const token = location.hash.slice(1);
+        if (!token) { renderEditor(); return; }
+        try { quiz = await decodeQuiz(token); current = 0; answers = Array(quiz.questions.length).fill(null); renderTake(); }
+        catch (error) { app.innerHTML = `<section class="screen"><section class="panel result-card"><div class="result-mark">?</div><h1>Hmm, this link looks off.</h1><p>${escapeHtml(error.message || 'The quiz could not be opened.')}</p><button class="button button-primary" id="make-own" type="button">Make your own quiz</button></section></section>`; document.getElementById('make-own').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); quiz = { title: '', description: '', questions: [newQuestion()] }; renderEditor(); }); }
+      }
+      document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); quiz = { title: '', description: '', questions: [newQuestion()] }; renderEditor(); });
+      loadFromUrl();
+    })();
+  </script>
+</body>
+</html>
